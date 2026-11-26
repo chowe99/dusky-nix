@@ -146,7 +146,7 @@ in
       (pkgs.writeShellApplication {
         checkPhase = "";
         name = "dusky-spotify-toggle";
-        runtimeInputs = with pkgs; [hyprland procps];
+        runtimeInputs = with pkgs; [hyprland procps jq];
         text = builtins.readFile "${upstream}/spotify/spotify_toggle.sh";
       })
 
