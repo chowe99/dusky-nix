@@ -18,7 +18,7 @@ in {
       enable = true;
       alsa.enable = true;
       pulse.enable = true;
-      jack.enable = true;
+      # No jack.enable: it is deprecated (global LD_LIBRARY_PATH). Run a JACK app as `pw-jack <app>`.
 
       # NOTE: PipeWire echo-cancel module disabled — the module's playback node
       # routes mic capture to speakers causing feedback, even with node.passive.

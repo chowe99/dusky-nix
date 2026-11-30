@@ -13,7 +13,7 @@
       wifitui
       btop
       htop
-      dgop
+      dux-gop # renamed from dgop; still installs the `dgop` binary
       powertop
       intel-gpu-tools # intel_gpu_top
       fastfetch
