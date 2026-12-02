@@ -3,11 +3,11 @@
     "dusky-dotfiles": {
       "flake": false,
       "locked": {
-        "lastModified": 1795966955,
-        "narHash": "sha256-YuA7Q+qfeS383rfS//dIYLq/YKccG3LZck4lq6E/2+I=",
+        "lastModified": 1796222121,
+        "narHash": "sha256-SiTTmxkW9j6JrXH/cZ2Ys1Zt42C7V1qGZDYNncXku8c=",
         "owner": "dusklinux",
         "repo": "dusky",
-        "rev": "a1c03f10d35da2f48f5d3a3d1eccff870213d6ae",
+        "rev": "7e04d81e76a01ba8e5040f02e96a8fd3573114c2",
         "type": "github"
       },
       "original": {
