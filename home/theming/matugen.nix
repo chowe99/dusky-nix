@@ -7,15 +7,34 @@
 }: let
   matugenSrc = "${dusky}/.config/matugen";
 
-  # Merge upstream templates with our overrides (ours win on conflict)
+  # dusky-nix vibrant variants, laid over upstream's templates (ours win).
+  overrides = {
+    "btop.theme" = ../../assets/templates/btop.theme;
+    "omp-theme.omp.json" = ../../assets/templates/omp-theme.omp.json;
+  };
+
   mergedTemplates = pkgs.runCommand "matugen-templates-merged" {} ''
     mkdir -p $out
     cp -a ${matugenSrc}/templates/* $out/
-    # Override with dusky-nix vibrant variants
-    cp -f ${../../assets/templates/btop.theme} $out/btop.theme
-    cp -f ${../../assets/templates/omp-theme.omp.json} $out/omp-theme.omp.json
+    ${lib.concatStrings (lib.mapAttrsToList (n: f: "cp -f ${f} $out/${n}\n") overrides)}
   '';
+
+  # A template our config.toml names but upstream deleted makes matugen
+  # abort the whole run (every theme change fails), so catch it at eval.
+  missingTemplates =
+    lib.filter (n: !(overrides ? ${n} || builtins.pathExists "${matugenSrc}/templates/${n}"))
+    (map (lib.removePrefix prefix) (lib.filter (lib.hasPrefix prefix)
+      (lib.mapAttrsToList (_: t: t.input_path)
+        (builtins.fromTOML (builtins.readFile ./matugen-config.toml)).templates)));
+  prefix = "~/.config/matugen/templates/"; # command_runner's /dev/null is a hooks-only entry
 in {
+  assertions = [
+    {
+      assertion = missingTemplates == [];
+      message = "matugen-config.toml names templates upstream no longer ships: ${toString missingTemplates}";
+    }
+  ];
+
   # Deploy matugen config.toml with patched post_hooks
   # Post hooks use packaged script names on $PATH instead of ~/user_scripts/...
   xdg.configFile."matugen/config.toml".source = ./matugen-config.toml;

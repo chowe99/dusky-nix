@@ -42,10 +42,15 @@ output_path = '~/.config/matugen/generated/qt5ct-colors.conf'
 input_path  = '~/.config/matugen/templates/qtct-colors.conf'
 output_path = '~/.config/matugen/generated/qt6ct-colors.conf'
 
-# Palette for upstream's dusky_tui settings screens (their THEME_FILE).
-[templates.dusky_tui]
-input_path  = '~/.config/matugen/templates/dusky_tui.json'
-output_path = '~/.config/matugen/generated/dusky_tui.json'
+# Unified palette for the dusky_tui screens and the Rust apps (upstream
+# dropped the separate dusky_tui.json template for these links).
+[templates.dusky]
+input_path  = '~/.config/matugen/templates/dusky.json'
+output_path = '~/.config/matugen/generated/dusky.json'
+post_hook   = '''
+  ln -nfs "$HOME/.config/matugen/generated/dusky.json" "$HOME/.config/matugen/generated/dusky_tui.json"
+  ln -nfs "$HOME/.config/matugen/generated/dusky.json" "$HOME/.config/matugen/generated/dusky_rust.json"
+'''
 
 # fastfetch's config is generated now (home/apps/fastfetch.nix links it).
 [templates.fastfetch]
