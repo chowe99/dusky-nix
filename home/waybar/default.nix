@@ -68,7 +68,7 @@
     ${pkgs.python3}/bin/python3 ${./tui-modules.py} $out \
       "${terminal} --class dusky-tui -e ${pkgs.impala}/bin/impala" \
       "${terminal} --class dusky-tui -e ${pkgs.bluetui}/bin/bluetui" \
-      "${terminal} --class dusky-tui -e ${pkgs.wiremix}/bin/wiremix"
+      "dusky-mixer"
   '';
 
   terminal = "${pkgs.kitty}/bin/kitty";

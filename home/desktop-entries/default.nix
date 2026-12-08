@@ -29,6 +29,16 @@
     ++ lib.optional (!(config.programs.neovim.enable || (config.programs.nixvim.enable or false))) neovim;
 
   xdg.desktopEntries = {
+    # Same id as pavucontrol's own entry, so this one shadows it: the launcher's
+    # "Volume Control" opens the TUI mixer like every other volume button.
+    "org.pulseaudio.pavucontrol" = {
+      name = "Volume Control";
+      exec = "dusky-mixer";
+      icon = "multimedia-volume-control";
+      comment = "Adjust the volume (wiremix)";
+      categories = ["AudioVideo" "Audio" "Mixer"];
+    };
+
     # --- System Monitors ---
     btop = {
       name = "btop++";

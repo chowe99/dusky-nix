@@ -14,6 +14,12 @@
   imports = [
     ./zen-transparency.nix
     ./dusky-extras.nix
+    {
+      options.dusky-desktop.waybar.mediaControls = lib.mkEnableOption ''
+        a now-playing module (play/pause on click, next/previous on scroll) on
+        every waybar theme. Upstream styles one in most themes but ships it
+        commented out'';
+    }
   ];
 
   # Omarchy-style menu + screenrecord/QR/transcode helpers. Its keybinds ride
@@ -279,10 +285,16 @@
       ${pkgs.python3}/bin/python3 ${../../home/waybar/tui-modules.py} $out \
         "${terminal} --class dusky-tui -e ${pkgs.impala}/bin/impala" \
         "${terminal} --class dusky-tui -e ${pkgs.bluetui}/bin/bluetui" \
-        "${terminal} --class dusky-tui -e ${pkgs.wiremix}/bin/wiremix"
+        "dusky-mixer"
 
       ${pkgs.python3}/bin/python3 ${pkgs.writeText "waybar-workspace-names.py" ''
         import json, pathlib, sys
+
+        MEDIA = ${
+          if config.dusky-desktop.waybar.mediaControls
+          then "True"
+          else "False"
+        }
 
         def strip_jsonc(text):
             out, i, n = [], 0, len(text)
@@ -348,6 +360,26 @@
                 css = path.with_name("style.css")
                 if css.exists():
                     css.write_text(css.read_text() + "\n" + pathlib.Path("${netCss}").read_text())
+            # Now-playing (dusky-desktop.waybar.mediaControls): upstream's own
+            # commented-out 10_chaos_h module, beside the clock. Event-driven
+            # (MPRIS over D-Bus); hidden while nothing plays.
+            if MEDIA:
+                placed = [m for k in ("modules-left", "modules-center", "modules-right") for m in cfg.get(k) or []]
+                placed += [m for v in cfg.values() if isinstance(v, dict) for m in v.get("modules") or []]
+                if "mpris" not in placed:
+                    cfg["mpris"] = {
+                        "format": "{player_icon} {title}",
+                        "format-paused": "{status_icon} <i>{title}</i>",
+                        "format-stopped": "",
+                        "max-length": 35,
+                        "player-icons": {"default": "󰎆", "mpv": "󰎇", "spotify": "󰓇", "firefox": "󰈹", "zen-bin": "󰗝"},
+                        "status-icons": {"paused": "󰏤"},
+                        "tooltip-format": "{player} - {artist}\n{title}\n{album}",
+                        "on-click": "playerctl play-pause",
+                        "on-scroll-up": "playerctl next",
+                        "on-scroll-down": "playerctl previous",
+                    }
+                    cfg.setdefault("modules-center", []).append("mpris")
             path.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n")
 
         for p in pathlib.Path(sys.argv[1]).rglob("config.jsonc"):

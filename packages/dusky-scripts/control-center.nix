@@ -128,6 +128,9 @@ let
     ["\\$HOME/user_scripts/music/music_recognition.py" "dusky-music-recognition"]
     ["\\$HOME/user_scripts/spotify/spotify_toggle.sh" "dusky-spotify-toggle"]
 
+    # Volume control button → the TUI mixer
+    ["command = \"pavucontrol\"" "command = \"dusky-mixer\""]
+
     # LLM
     ["\\$HOME/user_scripts/llm/llm_side_panal/toggle_llm_side_panal.sh" "dusky-llm-toggle"]
 

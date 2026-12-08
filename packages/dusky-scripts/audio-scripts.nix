@@ -17,6 +17,13 @@ in
     name = "dusky-audio-scripts";
     paths = [
       inOut
+      # The volume mixer every dusky volume button opens instead of pavucontrol:
+      # wiremix (PipeWire TUI) in kitty, floated by upstream's dusky_tui rule.
+      (pkgs.writeShellApplication {
+        name = "dusky-mixer";
+        runtimeInputs = [pkgs.kitty pkgs.wiremix];
+        text = ''exec kitty --class dusky_tui -e wiremix "$@"'';
+      })
       # The old names stay: desktop entries and control-center rows call them.
       (pkgs.writeShellScriptBin "dusky-audio-switch" ''exec ${inOut}/bin/dusky-audio-in-out --output "$@"'')
       (pkgs.writeShellScriptBin "dusky-mic-switch" ''exec ${inOut}/bin/dusky-audio-in-out --input "$@"'')

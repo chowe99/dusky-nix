@@ -56,7 +56,9 @@ in
             --replace-fail "~/user_scripts/wlogout/wlogout_scale.sh" dusky-wlogout-scale \
             --replace-fail "foot --app-id=dusky_tui python3 ~/user_scripts/dusky_tui/python/main/main.py ~/user_scripts/network_manager/tui_dusky_network.py" \
                            "kitty --class dusky_tui -e dusky-network" \
-            --replace-fail "~/user_scripts/audio/dusky_in_out_source.sh" dusky-audio-in-out
+            --replace-fail "~/user_scripts/audio/dusky_in_out_source.sh" dusky-audio-in-out \
+            --replace-fail 'execute_detached("pavucontrol")' 'execute_detached("dusky-mixer")' \
+            --replace-fail "LMB: Open pavucontrol" "LMB: Open mixer"
         '';
         # Read as fallbacks when ~/.local/share/dusky/dusky_tray/ has no copy.
         postInstall = ''
