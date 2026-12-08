@@ -55,6 +55,22 @@ in {
       Install.WantedBy = ["graphical-session.target"];
     };
 
+    # Upstream's dusky_waves.service: off by default; `dusky_waves toggle` and
+    # the control center start it.
+    systemd.user.services.dusky_waves = {
+      Unit = {
+        Description = "Dusky Waves audio visualizer";
+        PartOf = ["graphical-session.target"];
+        After = ["graphical-session.target" "pipewire.service" "wireplumber.service"];
+      };
+      Service = {
+        Type = "exec";
+        ExecStart = "/etc/profiles/per-user/%u/bin/dusky_waves";
+        Restart = "on-failure";
+        RestartSec = 2;
+      };
+    };
+
     # Upstream configs launch its Rust apps as $HOME/.local/bin/<name>.
     home.file = lib.genAttrs (map (n: ".local/bin/${n}") ["dusky_center" "dusky_tray" "dusky_network" "dusky_snap" "dusky_overview"]) (f: {
       source = config.lib.file.mkOutOfStoreSymlink "${config.home.profileDirectory}/bin/${baseNameOf f}";

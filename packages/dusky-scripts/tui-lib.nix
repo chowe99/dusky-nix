@@ -25,7 +25,11 @@
     '';
   };
 
-  pyTui = pkgs.python3.withPackages (ps: with ps; [textual rich]);
+  # The framework's gsettings engine (tui_gsettings.py) needs Gio via gi.
+  pyTui = pkgs.python3.buildEnv.override {
+    extraLibs = with pkgs.python3.pkgs; [textual rich pygobject3];
+    makeWrapperArgs = ["--prefix" "GI_TYPELIB_PATH" ":" "${pkgs.glib.out}/lib/girepository-1.0"];
+  };
 in {
   inherit duskyTui pyTui;
 

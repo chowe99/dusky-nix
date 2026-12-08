@@ -52,7 +52,10 @@ let
     ["\\$HOME/user_scripts/external/usb_sound_toggle.py" "dusky-usb-sound"]
     ["\\$HOME/user_scripts/battery/power_saver.sh" "dusky-power-saver"]
     ["\\$HOME/user_scripts/waybar/toggle_time.sh" "dusky-waybar-toggle-time"]
-    ["\\$HOME/user_scripts/wayclick/sounds/wayclick_soundpacks_download.sh" "dusky-wayclick-soundpacks"]
+    ["\\$HOME/user_scripts/arch_setup_scripts/scripts/434_wayclick_soundpacks_download.sh" "dusky-wayclick-soundpacks"]
+    # dusky_click (rust-apps.nix): its TUI and source-rebuild buttons, both quoted.
+    ["python3 \\\\\"\\$HOME/user_scripts/dusky/dusky_click/tui_dusky_click.py\\\\\"" "dusky-tui ${dusky}/user_scripts/dusky/dusky_click/tui_dusky_click.py"]
+    ["python3 \\\\\"\\$HOME/user_scripts/arch_setup_scripts/scripts/159_dusky_click_setup.py\\\\\" --force-rebuild" "dusky-nixos-ctl na 'dusky_click is built by Nix'"]
     ["\\$HOME/user_scripts/networking/dusky_wireguard_new.sh" "dusky-wireguard-new"]
     ["\\$HOME/user_scripts/networking/dusky_wireguard_setup.sh" "dusky-wireguard-setup"]
 
@@ -120,10 +123,6 @@ let
     ["\\$HOME/user_scripts/networking/warp_toggle.py" "dusky-warp-toggle"]
     # ~/user_scripts/networking/airmon_ng.sh — no Nix equivalent, left as-is
 
-    # Wayclick
-    ["\\$HOME/user_scripts/wayclick/dusky_wayclick.sh" "dusky-wayclick"]
-    ["\\$HOME/user_scripts/wayclick/dusky_tui_wayclick.sh" "dusky-wayclick"]
-
     # Media
     ["\\$HOME/user_scripts/google_image_search/google_image_search.sh" "dusky-google-image-search"]
     ["\\$HOME/user_scripts/music/music_recognition.py" "dusky-music-recognition"]
@@ -164,7 +163,7 @@ let
     ["\\$HOME/user_scripts/nvim/reset/01_reset_neovim.sh" "dusky-reset-neovim"]
     ["\\$HOME/user_scripts/nvim/reset/02_cli_plugins_download.sh" "dusky-neovim-plugins"]
 
-    # GTK
+    # GTK (the button still calls the deleted .sh; dusky-gsettings is now its TUI)
     ["\\$HOME/user_scripts/gtk/dusky_gsettings.sh" "dusky-gsettings"]
 
     # Drives (additional)

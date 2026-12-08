@@ -19,6 +19,23 @@ in
       # Waybar runs `dusky_network watch`; the shared sampler is
       # `dusky_network daemon` (user service in home/services).
       (mk "dusky_network" {})
+      # Keyboard click sounds (replaced the bash/python wayclick). Reads
+      # /dev/input/event*, so the user needs the `input` group.
+      (mk "dusky_click" {
+        buildInputs = [pkgs.pipewire pkgs.systemd]; # libpipewire-0.3, libudev
+        postPatch = ''
+          substituteInPlace dusky/dusky_click/src/main.rs \
+            --replace-fail 'Command::new("notify-send")' 'Command::new("${pkgs.libnotify}/bin/notify-send")'
+        '';
+      })
+      # Audio visualizer layer (replaced way_layers/visualizer); runs as the
+      # dusky_waves user service (home/services), drawn from a cava child.
+      (mk "dusky_waves" {
+        postPatch = ''
+          substituteInPlace dusky/dusky_waves/src/audio.rs \
+            --replace-fail 'find_in_path("cava")' 'Some(PathBuf::from("${pkgs.cava}/bin/cava"))'
+        '';
+      })
       (mk "dusky_tray" {
         # Like the old quick panel, its default config and buttons call
         # ~/user_scripts/..., which NixOS doesn't have. ponytail: audio studio

@@ -50,6 +50,8 @@ in
       (mkTui "dusky-power" "power/tui_power.py" [pkgs.systemd pkgs.procps])
       # ...and dusky_hyprlock_switcher.sh as one too (hyprlock theme picker).
       (mkTui "dusky-hyprlock-switcher" "hyprlock/tui_hyprlock.py" [pkgs.hyprlock pkgs.hyprland])
+      # dusky_gsettings.sh was deprecated upstream for this schema.
+      (mkTui "dusky-gsettings" "gtk/tui_gsettings.py" [pkgs.glib])
       (pkgs.writeShellApplication {
         checkPhase = "";
         name = "dusky-waybar-toggle-time";
@@ -60,7 +62,8 @@ in
         checkPhase = "";
         name = "dusky-wayclick-soundpacks";
         runtimeInputs = with pkgs; [curl unzip coreutils];
-        text = builtins.readFile "${upstream}/wayclick/sounds/wayclick_soundpacks_download.sh";
+        # Packs for dusky_click (rust-apps.nix), into ~/.config/dusky_click.
+        text = builtins.readFile "${upstream}/arch_setup_scripts/scripts/434_wayclick_soundpacks_download.sh";
       })
       (pkgs.writeShellApplication {
         checkPhase = "";

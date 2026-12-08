@@ -18,6 +18,7 @@
     "arch_setup_scripts/scripts/265_mouse_button_reverse.sh" = "dusky-mouse-reverse";
     "arch_setup_scripts/scripts/325_hosts_files_block.sh" = "dusky-hosts-blocker";
     "arch_setup_scripts/scripts/375_cursor_theme_bibata_classic_modern.sh" = "dusky-cursor-bibata";
+    "arch_setup_scripts/scripts/434_wayclick_soundpacks_download.sh" = "dusky-wayclick-soundpacks";
     "arch_setup_scripts/scripts/460_switch_clipboard.sh" = "dusky-clipboard-switch";
     "asus/asusctl.sh" = "dusky-asus-control";
     "audio/dusky_in_out_source.sh" = "dusky-audio-in-out";
@@ -97,8 +98,6 @@
     "waybar/update_counter.sh" = "dusky-waybar-update-counter";
     "waybar/waybar_toggle.sh" = "dusky-waybar-autostart";
     "waybar/weather.py" = "dusky-waybar-weather";
-    "wayclick/dusky_wayclick.sh" = "dusky-wayclick";
-    "wayclick/sounds/wayclick_soundpacks_download.sh" = "dusky-wayclick-soundpacks";
     "wlogout/wlogout_scale.sh" = "dusky-wlogout-scale";
   };
 in

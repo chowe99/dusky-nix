@@ -32,3 +32,6 @@ dusky-screenrecord:gpu-screen-recorder  # setcap wrapper from programs.gpu-scree
 # Shell functions from the sourced dusky_neovim_manager.sh, not commands.
 dusky-reset-neovim:initialize
 dusky-reset-neovim:reset_neovim_state
+
+# The script puts its sibling store dir (user_scripts/cursor) on sys.path itself.
+dusky-gsettings:py:cursor_core

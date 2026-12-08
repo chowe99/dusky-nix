@@ -263,23 +263,7 @@ in
         text = builtins.readFile "${upstream}/nvim/reset/02_cli_plugins_download.sh";
       })
 
-      # --- GTK ---
-      (pkgs.writeShellApplication {
-        checkPhase = "";
-        name = "dusky-gsettings";
-        runtimeInputs = with pkgs; [glib coreutils hyprland xrdb];
-        text = builtins.readFile "${upstream}/gtk/dusky_gsettings.sh";
-      })
-
       # --- Portable Arch Setup Scripts (additional) ---
-
-      # --- Wayclick ---
-      (pkgs.writeShellApplication {
-        checkPhase = "";
-        name = "dusky-wayclick";
-        runtimeInputs = with pkgs; [pulseaudio coreutils libinput libnotify uv];
-        text = builtins.readFile "${upstream}/wayclick/dusky_wayclick.sh";
-      })
 
       # --- TTS voice picker (rofi menu) ---
       (pkgs.writeShellApplication {

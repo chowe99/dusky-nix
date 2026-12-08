@@ -26,7 +26,7 @@
       --replace-fail '~/user_scripts/hypr/hypr_blur_opacity_shadow_toggle.sh' '${hypr}/bin/dusky-blur-toggle' \
       --replace-fail '~/user_scripts/theme_matugen/theme_ctl.sh' '${theme}/bin/dusky-theme-ctl' \
       --replace-fail '"battery_notify",' '"dusky-battery-notify",' \
-      --replace-fail '"dusky_kokoro.socket", "dusky_kokoro", "dusky_stt"]' '"dusky-kokoro-tts", "dusky-parakeet-stt", "hyprsunset", "awww-daemon"]' \
+      --replace-fail '"dusky_phonon.socket", "dusky_phonon", "dusky_stt"]' '"dusky-kokoro-tts", "dusky-parakeet-stt", "hyprsunset", "awww-daemon"]' \
       --replace-fail 'processes = ["hyprsunset", "awww-daemon", "waybar", "blueman-manager"]' 'processes = []' \
       --replace-fail 'scripts = ["dusky_main.py", "dusky_stt_main.py"]' 'scripts = []'
     for v in dusky-power-saver: dusky-power-saver-off:--disable; do
