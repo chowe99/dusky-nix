@@ -261,6 +261,8 @@ class AudioPlaybackThread(threading.Thread):
         self._mpv_process = None
         self._lock = threading.Lock()
         self._current_stream_id = None
+        self._stream_frames = 0  # float32 frames sent to the current mpv, for _finish_stream's pad
+        self._stream_sr = SAMPLE_RATE
 
         if not shutil.which("mpv"):
             logger.critical("MPV executable not found in PATH!")
@@ -336,6 +338,13 @@ class AudioPlaybackThread(threading.Thread):
             proc = self._mpv_process
             self._mpv_process = None
         if proc:
+            # mpv 0.42 reads raw audio in packets of samplerate/8 frames. When the stream ends
+            # partway through one, the rest of that packet is uninitialized memory (values up
+            # to 1e38), which the speaker plays as a loud bassy burst. End on a packet boundary.
+            packet = max(1, self._stream_sr // 8)
+            pad = -self._stream_frames % packet
+            if pad and proc.poll() is None:
+                self._timed_write(proc, np.zeros(pad, dtype=np.float32).tobytes())
             logger.info(f"Closing MPV stdin (PID: {proc.pid}). Playback finishing.")
             try:
                 if proc.stdin: proc.stdin.close()
@@ -406,6 +415,9 @@ class AudioPlaybackThread(threading.Thread):
                     lead_in = np.zeros(int(sr * LEAD_IN_SECONDS), dtype=np.float32)
                     raw_bytes = lead_in.tobytes() + raw_bytes
                     chunk_duration += LEAD_IN_SECONDS
+                    self._stream_frames = 0
+                self._stream_frames += len(raw_bytes) // 4
+                self._stream_sr = sr
 
                 try:
                     proc = self._prepare_mpv_for_chunk(stream_id, sample_rate=sr)
