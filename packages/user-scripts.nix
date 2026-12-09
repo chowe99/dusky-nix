@@ -89,6 +89,12 @@
     "theme_matugen/theme_favorites_ctl.sh" = "dusky-theme-favorites";
     "tts_stt/dusky_kokoro/trigger.sh" = "dusky-kokoro-tts";
     "tts_stt/dusky_parakeet/trigger.sh" = "dusky-parakeet-stt";
+    # Upstream replaced Kokoro/Parakeet with Phonon (TTS) and Granite (STT), which
+    # we don't package; their keybinds (SUPER+O, SUPER+I) get our engines instead.
+    # Same contracts: SUPER+O copies the selection to the clipboard and the trigger
+    # reads it; `--toggle` falls through dusky-parakeet-stt's case to its toggle.
+    "tts_stt/dusky_phonon/trigger.sh" = "dusky-kokoro-tts";
+    "tts_stt/dusky_granite/dusky_trigger.py" = "dusky-parakeet-stt";
     "waybar/cava.sh" = "dusky-waybar-cava";
     "waybar/mako.sh" = "dusky-waybar-mako";
     "waybar/toggle_hypridle.sh" = "dusky-toggle-hypridle";
