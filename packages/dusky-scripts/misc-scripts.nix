@@ -272,25 +272,23 @@ in
         runtimeInputs = with pkgs; [rofi libnotify coreutils];
         text = ''
                   FIFO_PATH="/tmp/dusky_kokoro.fifo"
-                  VOICE_FILE="/tmp/dusky_kokoro.voice"
+                  VOICE_FILE="$HOME/.local/state/dusky_kokoro.voice" # same file as the daemon
                   VOICE_LIST_FILE="/tmp/dusky_kokoro.voices"
-                  FALLBACK_VOICES="af_sarah
+                  FALLBACK_VOICES="af_heart
           af_bella
           af_nicole
-          af_sky
-          am_adam
           am_michael
+          am_fenrir
           bf_emma
-          bf_isabella
           bm_george
-          bm_lewis"
+          bm_fable"
                   # Use daemon-generated voice list if available, else fallback
                   if [[ -f "$VOICE_LIST_FILE" ]]; then
                     VOICES=$(cat "$VOICE_LIST_FILE")
                   else
                     VOICES="$FALLBACK_VOICES"
                   fi
-                  CURRENT=$(cat "$VOICE_FILE" 2>/dev/null || echo "af_sarah")
+                  CURRENT=$(cat "$VOICE_FILE" 2>/dev/null || echo "af_heart")
                   CHOICE=$(echo "$VOICES" | rofi -dmenu -p "TTS Voice" -mesg "Current: $CURRENT" -theme-str 'window {width: 300px;}')
                   if [[ -n "$CHOICE" ]]; then
                     printf '!voice %s\n' "$CHOICE" > "$FIFO_PATH"

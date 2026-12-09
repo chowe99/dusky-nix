@@ -30,16 +30,21 @@ FIFO_PATH = Path("/tmp/dusky_kokoro.fifo")
 PID_FILE = Path("/tmp/dusky_kokoro.pid")
 READY_FILE = Path("/tmp/dusky_kokoro.ready")
 
-DEFAULT_VOICE = "af_sarah"
+# Kokoro v1.0's English voices (a = American, b = British; f/m). af_heart is the
+# best-rated in the model card.
+DEFAULT_VOICE = "af_heart"
 BUILTIN_VOICES = [
-    "af_sarah", "af_bella", "af_nicole", "af_sky",
-    "am_adam", "am_michael",
-    "bf_emma", "bf_isabella",
-    "bm_george", "bm_lewis",
+    "af_heart", "af_bella", "af_alloy", "af_aoede", "af_jessica", "af_kore",
+    "af_nicole", "af_nova", "af_river", "af_sarah", "af_sky",
+    "am_adam", "am_echo", "am_eric", "am_fenrir", "am_liam", "am_michael",
+    "am_onyx", "am_puck", "am_santa",
+    "bf_alice", "bf_emma", "bf_isabella", "bf_lily",
+    "bm_daniel", "bm_fable", "bm_george", "bm_lewis",
 ]
 CUSTOM_VOICES_DIR = Path("~/.local/share/kokoro/voices").expanduser()
 PIPER_VOICES_DIR = Path("~/.local/share/piper/voices").expanduser()
-VOICE_FILE = Path("/tmp/dusky_kokoro.voice")
+# Not /tmp: the picked voice should survive a reboot. Shared with dusky-kokoro-voice.
+VOICE_FILE = Path("~/.local/state/dusky_kokoro.voice").expanduser()
 VOICE_LIST_FILE = Path("/tmp/dusky_kokoro.voices")
 
 def scan_custom_voices():
@@ -65,6 +70,9 @@ def get_available_voices():
 SPEED = 1.0
 MPV_SPEED = 1.0  # MPV playback speed control
 SAMPLE_RATE = 24000
+# Silence sent before each new stream: Bluetooth sinks drop the first few hundred ms
+# while the link wakes up, which clipped the first word. Raise it if that persists.
+LEAD_IN_SECONDS = 0.5
 
 MAX_BATCH_LEN = 2000
 IDLE_TIMEOUT = 10.0
@@ -394,6 +402,11 @@ class AudioPlaybackThread(threading.Thread):
                     try: progress_cb()
                     except Exception: pass
 
+                if stream_id != self._current_stream_id:
+                    lead_in = np.zeros(int(sr * LEAD_IN_SECONDS), dtype=np.float32)
+                    raw_bytes = lead_in.tobytes() + raw_bytes
+                    chunk_duration += LEAD_IN_SECONDS
+
                 try:
                     proc = self._prepare_mpv_for_chunk(stream_id, sample_rate=sr)
                     if not proc:
@@ -504,8 +517,8 @@ class DuskyDaemon:
         model_dir = Path(os.environ.get("KOKORO_MODEL_DIR", Path.home() / ".cache" / "kokoro" / "models"))
         self.kokoro = None
         self.model_dir = model_dir
-        self.model_path = str(model_dir / "kokoro-v0_19.onnx")
-        self.voices_path = str(model_dir / "voices.bin")
+        self.model_path = str(model_dir / "kokoro-v1.0.onnx")
+        self.voices_path = str(model_dir / "voices-v1.0.bin")
         self.voice = self._load_voice()
         self.last_used = 0
 
@@ -532,6 +545,7 @@ class DuskyDaemon:
             logger.warning(f"Unknown voice '{voice}'. Available: {available}")
             return
         self.voice = voice
+        VOICE_FILE.parent.mkdir(parents=True, exist_ok=True)
         VOICE_FILE.write_text(voice)
         logger.info(f"Voice switched to: {voice}")
         subprocess.run(
@@ -541,8 +555,8 @@ class DuskyDaemon:
 
     def _ensure_models(self):
         """Download model files if not cached."""
-        model_url = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files/kokoro-v0_19.onnx"
-        voices_url = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files/voices.bin"
+        model_url = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx"
+        voices_url = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin"
 
         self.model_dir.mkdir(parents=True, exist_ok=True)
 
@@ -712,7 +726,8 @@ class DuskyDaemon:
             for i, sentence in enumerate(sentences):
                 if self._should_stop(): break
                 logger.debug(f"  Sentence {i+1}/{len(sentences)}: {sentence[:60]}...")
-                audio, sr = model.create(sentence, voice=voice_param, speed=SPEED, lang="en-us")
+                audio, sr = model.create(sentence, voice=voice_param, speed=SPEED,
+                                         lang="en-gb" if self.voice.startswith("b") else "en-us")
                 if audio is None: continue
                 final_sr = sr
                 all_audio.append(audio)
