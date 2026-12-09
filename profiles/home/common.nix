@@ -19,6 +19,11 @@
         a now-playing module (play/pause on click, next/previous on scroll) on
         every waybar theme. Upstream styles one in most themes but ships it
         commented out'';
+      options.dusky-desktop.waybar.calendar = lib.mkEnableOption ''
+        a calendar button beside the clock on every waybar theme. A click opens
+        ikhal (khal's TUI: month view + upcoming events) in a floating terminal.
+        Calendars come from khal's own config: set programs.khal and
+        accounts.calendar (vdirsyncer for CalDAV, e.g. Nextcloud)'';
     }
   ];
 
@@ -295,6 +300,11 @@
           then "True"
           else "False"
         }
+        CALENDAR = ${
+          if config.dusky-desktop.waybar.calendar
+          then ''"${terminal} --class dusky-tui -e ${pkgs.khal}/bin/ikhal"''
+          else "None"
+        }
 
         def strip_jsonc(text):
             out, i, n = [], 0, len(text)
@@ -323,6 +333,18 @@
                     i += 1
             import re
             return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
+
+        def clone_clock_css(css):
+            # Every selector naming #clock (or #clock.time etc.) gets a
+            # #custom-calendar twin. Comments go first: they may hold commas.
+            import re
+            def twin(m):
+                sels = [s for s in m.group(1).split(",") if "#clock" in s]
+                if not sels:
+                    return m.group(0)
+                extra = ", ".join(re.sub(r"#clock(\.[\w-]+)?", "#custom-calendar", s).strip() for s in sels)
+                return m.group(1).rstrip() + ", " + extra + " {"
+            return re.sub(r"([^{};]*)\{", twin, re.sub(r"/\*.*?\*/", "", css, flags=re.S))
 
         def patch(path):
             try:
@@ -380,6 +402,22 @@
                         "on-scroll-down": "playerctl previous",
                     }
                     cfg.setdefault("modules-center", []).append("mpris")
+            # Calendar button (dusky-desktop.waybar.calendar): right after the
+            # theme's last clock, styled by copying every #clock rule.
+            if CALENDAR:
+                cfg["custom/calendar"] = {"format": "󰃭", "tooltip-format": "Calendar", "on-click": CALENDAR}
+                lists = [cfg[k] for k in ("modules-left", "modules-center", "modules-right") if isinstance(cfg.get(k), list)]
+                lists += [v["modules"] for v in cfg.values() if isinstance(v, dict) and isinstance(v.get("modules"), list)]
+                for mods in lists:
+                    clocks = [i for i, m in enumerate(mods) if m == "clock" or str(m).startswith("clock#")]
+                    if clocks:
+                        mods.insert(clocks[-1] + 1, "custom/calendar")
+                        break
+                else:
+                    cfg.setdefault("modules-right", []).insert(0, "custom/calendar")
+                css = path.with_name("style.css")
+                if css.exists():
+                    css.write_text(clone_clock_css(css.read_text()))
             path.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n")
 
         for p in pathlib.Path(sys.argv[1]).rglob("config.jsonc"):
