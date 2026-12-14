@@ -10,10 +10,15 @@
 let
   mk = import ./rust-lib.nix {inherit pkgs dusky;};
   dir = "${dusky}/user_scripts/dusky";
+  # Upstream replaced rofi/calculator.sh (rofi + qalc) with this native app.
+  calculator = mk "dusky_calculator" {};
 in
   pkgs.symlinkJoin {
     name = "dusky-rust-apps";
     paths = [
+      calculator
+      # ponytail: old name kept so desktop entry / waybar / CC callers still work.
+      (pkgs.writeShellScriptBin "dusky-rofi-calculator" ''exec ${calculator}/bin/dusky_calculator "$@"'')
       (mk "dusky_snap" {})
       (mk "dusky_overview" {}) # workspace overview (keybinds.lua)
       # Waybar runs `dusky_network watch`; the shared sampler is

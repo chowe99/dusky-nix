@@ -22,12 +22,6 @@ in
       })
       (pkgs.writeShellApplication {
         checkPhase = "";
-        name = "dusky-rofi-calculator";
-        runtimeInputs = with pkgs; [rofi wl-clipboard libqalculate libnotify];
-        text = builtins.readFile "${scriptDir}/calculator.sh";
-      })
-      (pkgs.writeShellApplication {
-        checkPhase = "";
         name = "dusky-rofi-cliphist";
         runtimeInputs = with pkgs; [rofi cliphist wl-clipboard imagemagick];
         # Upstream renamed rofi_cliphist.sh → rofi_clipboard.sh.
