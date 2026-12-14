@@ -10,6 +10,16 @@
     runtimeInputs = [(pkgs.python3.withPackages (ps: [ps.rich])) pkgs.hyprland];
     text = ''exec python3 ${inputDir}/keybinds_cheatsheet.py "$@"'';
   };
+  # fzf clipboard manager; also the backend behind the rofi frontend below.
+  # Its DB defaults to cliphist's own (~/.cache/cliphist/db), which the
+  # session's `wl-paste --watch cliphist store` already fills.
+  terminalClipboard = pkgs.writeShellApplication {
+    checkPhase = "";
+    name = "dusky-terminal-clipboard";
+    runtimeInputs = with pkgs; [fzf cliphist wl-clipboard coreutils util-linux file gawk perl bat chafa libnotify findutils xdg-terminal-exec];
+    bashOptions = ["nounset" "pipefail"]; # upstream: `return 1` is control flow, no errexit
+    text = builtins.readFile "${dusky}/user_scripts/clipboard/terminal_clipboard.sh";
+  };
 in
   pkgs.symlinkJoin {
     name = "dusky-rofi-scripts";
@@ -20,12 +30,21 @@ in
         runtimeInputs = with pkgs; [rofi wl-clipboard wtype libnotify];
         text = builtins.readFile "${scriptDir}/emoji.sh";
       })
+      terminalClipboard
       (pkgs.writeShellApplication {
         checkPhase = "";
         name = "dusky-rofi-cliphist";
-        runtimeInputs = with pkgs; [rofi cliphist wl-clipboard imagemagick];
-        # Upstream renamed rofi_cliphist.sh → rofi_clipboard.sh.
-        text = builtins.readFile "${scriptDir}/rofi_clipboard.sh";
+        runtimeInputs = with pkgs; [rofi cliphist wl-clipboard imagemagick coreutils findutils];
+        bashOptions = ["nounset" "pipefail"]; # upstream runs without errexit
+        # Upstream renamed rofi_cliphist.sh → rofi_clipboard.sh, which now drives
+        # the shared terminal_clipboard.sh backend via a sibling-relative path.
+        text = let
+          src = builtins.readFile "${scriptDir}/rofi_clipboard.sh";
+          from = [''readonly MENU="''${SELF%/*}/../clipboard/terminal_clipboard.sh"''];
+          to = [''readonly MENU="${terminalClipboard}/bin/dusky-terminal-clipboard"''];
+        in
+          assert builtins.all (s: pkgs.lib.hasInfix s src) from;
+            builtins.replaceStrings from to src;
       })
       (pkgs.writeShellApplication {
         checkPhase = "";

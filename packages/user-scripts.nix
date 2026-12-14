@@ -22,6 +22,7 @@
     "arch_setup_scripts/scripts/460_switch_clipboard.sh" = "dusky-clipboard-switch";
     "asus/asusctl.sh" = "dusky-asus-control";
     "audio/dusky_in_out_source.sh" = "dusky-audio-in-out";
+    "clipboard/terminal_clipboard.sh" = "dusky-terminal-clipboard";
     "audio/mono_audio_pipewire.py" = "dusky-mono-audio";
     "audio/router/TTS_VC.sh" = "dusky-voice-assistant";
     "battery/notify/battery_notify.sh" = "dusky-battery-notify";
