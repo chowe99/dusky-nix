@@ -26,16 +26,6 @@
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # TEMP(opencode-bun14): pinned ONLY for `pkgs.opencode` (overlays.opencode).
-    # nixpkgs-unstable >= 02f5696b (2026-09-13) builds opencode 1.18.30 with bun
-    # 1.4.2, and that binary dies on every prompt ("Unexpected server error",
-    # TypeError 'a.name' in the Effect layer resolver). This rev (2026-09-10)
-    # still builds the same version with bun 1.3.13 -- a working binary.
-    # DELETE once unstable's opencode works: drop this input and
-    # overlays.opencode, then `nix flake lock`. Test with
-    # `opencode run x </dev/null` (stdin must be closed or it waits forever).
-    # The overlay warns at eval once unstable's opencode moves off the pin.
-    nixpkgs-opencode.url = "github:NixOS/nixpkgs/aff8a0b28396750446e5537a96461bc4facdb287";
   };
 
   outputs = {
@@ -155,15 +145,6 @@
         };
       };
       cachyos = inputs.nix-cachyos-kernel.overlays.pinned;
-      # TEMP(opencode-bun14): see the nixpkgs-opencode input.
-      opencode = final: prev: let
-        pinned = inputs.nixpkgs-opencode.legacyPackages.${final.stdenv.hostPlatform.system}.opencode;
-      in {
-        opencode =
-          lib.warnIf (prev.opencode.version != pinned.version)
-          "unstable's opencode is now ${prev.opencode.version} (pinned ${pinned.version}): re-test it, and if it works delete the nixpkgs-opencode pin (TEMP(opencode-bun14) in dusky-nix's flake.nix)"
-          pinned;
-      };
     };
 
     lib = rec {
@@ -229,7 +210,7 @@
             ++ [
               {
                 nixpkgs.hostPlatform = system;
-                nixpkgs.overlays = [self.overlays.cachyos self.overlays.opencode];
+                nixpkgs.overlays = [self.overlays.cachyos];
               }
             ];
         };

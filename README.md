@@ -44,8 +44,8 @@ the pieces into your own config:
 | `homeManagerModules.common` | Desktop core: patched waybar themes, autostart, mako/battery unit fixes, matugen + wallpaper bootstrap, dusky-extras menu, Zen transparency. |
 | `homeManagerModules.*` | The individual pieces (`zsh` has `dusky-desktop.zsh.<slot>` hooks for your own init lines), plus `opencode`. |
 | `lib.duskyModules { apps ? … }` | The port's NixOS + home-manager module stack (full `apps` by default); `lib.standaloneApps` is a trimmed app list. |
-| `lib.mkSystem` | `nixosSystem` with home-manager, the dusky stack and the CachyOS/opencode overlays. |
-| `overlays.{default,cachyos,opencode}` | `pkgs.dusky.*`; CachyOS kernels; a known-good opencode build (temporary pin). |
+| `lib.mkSystem` | `nixosSystem` with home-manager, the dusky stack and the CachyOS overlay. |
+| `overlays.{default,cachyos}` | `pkgs.dusky.*`; CachyOS kernels. |
 
 `homeManagerModules.standalone` expects the `inputs` special arg to contain
 `zen-browser` (`lib.mkSystem` passes this flake's).
